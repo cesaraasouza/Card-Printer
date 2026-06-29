@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Card Prototype Print</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"><span></span></div>
+        <strong>Card Prototype Print</strong>
+      </div>
+      <div class="header-actions">
+        <button id="btnLoadSample" class="btn btn-ghost" type="button">Carregar exemplo</button>
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="Etapas">
+      <button class="step active" data-step="1" type="button"><span>1</span> Importar CSV</button>
+      <div class="step-line"></div>
+      <button class="step" data-step="2" type="button"><span>2</span> Revisar registros</button>
+      <div class="step-line"></div>
+      <button class="step" data-step="3" type="button"><span>3</span> Impressão</button>
+    </nav>
+
+    <main>
+      <section id="screenImport" class="screen active" aria-labelledby="import-title">
+        <div class="screen-grid import-grid">
+          <div class="main-column">
+            <h1 id="import-title">Importar arquivo CSV</h1>
+            <p class="subtitle">Importe o arquivo no layout pré-definido para gerar protótipos de cartões.</p>
+
+            <label class="dropzone" id="dropzone">
+              <input id="csvFile" type="file" accept=".csv,text/csv" />
+              <span class="upload-icon">⇧</span>
+              <span>Arraste e solte seu arquivo CSV aqui</span>
+              <small>ou</small>
+              <strong>Selecionar arquivo</strong>
+            </label>
+
+            <div id="fileName" class="file-name hidden"></div>
+
+            <h2>Layout esperado</h2>
+            <div class="layout-row" id="layoutRow"></div>
+            <p class="helper">O arquivo CSV deve conter exatamente as colunas acima, com cabeçalho na primeira linha.</p>
+          </div>
+
+          <aside class="validation-card" id="validationCard">
+            <div class="validation-status pending">
+              <div class="status-icon">!</div>
+              <div>
+                <h3>Aguardando arquivo</h3>
+                <p>Importe um CSV para validar a estrutura.</p>
+              </div>
+            </div>
+            <ul class="validation-list" id="validationList">
+              <li>Estrutura do CSV: <strong>—</strong></li>
+              <li>Campos obrigatórios: <strong>—</strong></li>
+              <li>Quantidade de registros: <strong>—</strong></li>
+            </ul>
+          </aside>
+        </div>
+
+        <footer class="footer-actions">
+          <button class="btn btn-outline" id="btnClear" type="button">Cancelar</button>
+          <button class="btn btn-primary" id="btnToReview" type="button" disabled>Avançar</button>
+        </footer>
+      </section>
+
+      <section id="screenReview" class="screen" aria-labelledby="review-title">
+        <h1 id="review-title">Revisar registros</h1>
+        <p class="subtitle">Confira os registros importados e selecione um para visualizar os detalhes.</p>
+
+        <div class="review-layout">
+          <section class="panel list-panel">
+            <input id="searchInput" class="search" placeholder="Buscar registros" />
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th></th><th>#</th><th>Projeto</th><th>Linha 01</th><th>Linha 02</th><th>Status</th></tr></thead>
+                <tbody id="reviewTable"></tbody>
+              </table>
+            </div>
+            <p class="selection-summary"><span id="reviewSelectedCount">0</span> de <span id="reviewTotalCount">0</span> selecionado</p>
+          </section>
+
+          <section class="panel detail-panel">
+            <div class="details-block">
+              <h2>Detalhes do registro selecionado</h2>
+              <dl class="details-list" id="detailsList"></dl>
+              <hr />
+              <h3>Codificação magnética <span>(somente codificado)</span></h3>
+              <dl class="details-list tracks" id="trackDetails"></dl>
+            </div>
+            <div class="card-preview-area">
+              <div id="reviewCard" class="prototype-card"></div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="footer-actions">
+          <button class="btn btn-outline" data-goto="1" type="button">Voltar</button>
+          <button class="btn btn-primary" data-goto="3" type="button">Ir para impressão</button>
+        </footer>
+      </section>
+
+      <section id="screenPrint" class="screen" aria-labelledby="print-title">
+        <h1 id="print-title">Impressão</h1>
+        <p class="subtitle">Selecione os registros que deseja imprimir e os campos que serão exibidos no cartão.</p>
+
+        <div class="print-layout">
+          <section class="panel print-records">
+            <h2>1. Registros para imprimir</h2>
+            <label class="inline-check"><input type="checkbox" id="selectAllRecords" /> Selecionar todos</label>
+            <div class="table-wrap compact">
+              <table>
+                <thead><tr><th></th><th>#</th><th>Projeto</th><th>Linha 01</th><th>Linha 02</th><th>Status</th></tr></thead>
+                <tbody id="printTable"></tbody>
+              </table>
+            </div>
+            <p class="selection-summary"><span id="printSelectedCount">0</span> de <span id="printTotalCount">0</span> registros selecionados</p>
+          </section>
+
+          <section class="panel fields-panel">
+            <h2>2. Campos exibidos</h2>
+            <div id="fieldToggles" class="field-toggles"></div>
+
+            <div class="encoding-box">
+              <h3>Codificação magnética <span>(não impressa)</span></h3>
+              <div id="encodingPreview"></div>
+              <div class="font-pill">Fonte de codificação: <strong>Datacard</strong></div>
+            </div>
+          </section>
+
+          <section class="panel print-preview-panel">
+            <h2>3. Prévia de impressão</h2>
+            <div id="printCard" class="prototype-card large"></div>
+
+            <div class="print-options">
+              <div>
+                <h3>Opções de impressão</h3>
+                <label class="radio"><input type="radio" name="printMode" value="individual" checked /> Individual <small>Imprimir cartões um a um</small></label>
+                <label class="radio"><input type="radio" name="printMode" value="batch" /> Lote <small>Imprimir todos os selecionados</small></label>
+              </div>
+              <label>Impressora
+                <select id="printerSelect">
+                  <option>Datacard SD260</option>
+                  <option>Datacard SP75 Plus</option>
+                  <option>Salvar como PDF</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="print-buttons">
+              <button id="btnPrint" class="btn btn-primary" type="button">🖨️ Imprimir</button>
+              <button id="btnPdf" class="btn btn-outline" type="button">📄 Salvar PDF</button>
+            </div>
+            <p class="helper info">As trilhas magnéticas serão codificadas na impressora e não fazem parte da arte impressa do cartão.</p>
+          </section>
+        </div>
+
+        <footer class="footer-actions left">
+          <button class="btn btn-outline" data-goto="2" type="button">Voltar</button>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <template id="cardTemplate">
+    <div class="card-logo"><span class="idemia-mark"></span><strong>IDEMIA</strong></div>
+    <div class="card-project"></div>
+    <div class="card-lines"></div>
+    <div class="card-cvv"></div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
